@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecteur musique — Black Gold</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  body { margin:0; padding:14px; background: radial-gradient(ellipse at top, #2a0a3a, #0a0a0a 60%, #000); color:#eee; font-family: var(--font-app); }
+  h1 { margin:0 0 12px; font-size:18px; text-align:center; color:#c0c0c0; text-shadow:0 0 10px #8e2de2; }
+  .player { background: rgba(20,10,30,0.72); border:1px solid rgba(192,192,192,0.35); border-radius:6px; padding:12px; }
+  audio { width:100%; }
+  .now { margin:10px 0; font-weight:bold; color:#b388ff; text-align:center; word-break:break-all; }
+  ul.tracks { list-style:none; margin:14px 0 0; padding:0; max-height: 50vh; overflow-y:auto; border-top:1px solid rgba(192,192,192,0.2); }
+  ul.tracks li { padding:8px 10px; cursor:pointer; border-bottom:1px solid rgba(192,192,192,0.12); font-size:13px; word-break:break-all; }
+  ul.tracks li:hover { background:#6a0dad; color:#fff; }
+  ul.tracks li.active { background:#8e2de2; color:#fff; }
+  .ctrls { display:flex; gap:8px; justify-content:center; margin-top:8px; }
+  .ctrls button { background:#1a1a1a; color:#c0c0c0; border:1px solid #c0c0c0; padding:6px 14px; cursor:pointer; border-radius:4px; }
+  .ctrls button:hover { background:#6a0dad; color:#fff; }
+</style>
+
+    <link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/basedusite.css">
+    <link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/style.css">
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/script.js" defer></script>
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/menu.js" defer></script>
+</head>
+<body>
+<div class="player">
+  <h1>Lecteur — Black Gold</h1>
+  <div class="now" id="now">—</div>
+  <audio id="aud" controls></audio>
+  <div class="ctrls">
+    <button id="prev" type="button">◀ Précédent</button>
+    <button id="next" type="button">Suivant ▶</button>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" id="loop"> Boucle</label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" id="shuf"> Aléat.</label>
+  </div>
+  <ul class="tracks" id="lst"></ul>
+</div>
+<script>
+  var TRACKS = [
+      { name: 'Musique (1).mp3', src: 'Musique%20%281%29.mp3' },
+      { name: 'Musique (2).mp3', src: 'Musique%20%282%29.mp3' },
+      { name: 'Musique (3).mp3', src: 'Musique%20%283%29.mp3' },
+      { name: 'Musique (4).mp3', src: 'Musique%20%284%29.mp3' },
+      { name: 'Musique (5).mp3', src: 'Musique%20%285%29.mp3' },
+      { name: 'Musique (6).mp3', src: 'Musique%20%286%29.mp3' },
+      { name: 'Musique (7).mp3', src: 'Musique%20%287%29.mp3' }
+  ];
+  var aud = document.getElementById('aud');
+  var now = document.getElementById('now');
+  var lst = document.getElementById('lst');
+  var loopChk = document.getElementById('loop');
+  var shufChk = document.getElementById('shuf');
+  var idx = 0;
+
+  function render() {
+    lst.innerHTML = '';
+    TRACKS.forEach(function(t,i){
+      var li = document.createElement('li');
+      li.textContent = (i+1)+'. '+t.name;
+      if (i === idx) li.className = 'active';
+      li.addEventListener('click', function(){ idx = i; play(); });
+      lst.appendChild(li);
+    });
+  }
+  function play() {
+    var t = TRACKS[idx];
+    if (!t) return;
+    aud.src = t.src;
+    now.textContent = t.name;
+    aud.play().catch(function(){});
+    render();
+  }
+  function nextTrack() {
+    if (shufChk.checked) idx = Math.floor(Math.random()*TRACKS.length);
+    else idx = (idx+1) % TRACKS.length;
+    play();
+  }
+  function prevTrack() {
+    idx = (idx-1+TRACKS.length) % TRACKS.length;
+    play();
+  }
+  document.getElementById('next').addEventListener('click', nextTrack);
+  document.getElementById('prev').addEventListener('click', prevTrack);
+  aud.addEventListener('ended', function(){
+    if (loopChk.checked) { aud.currentTime=0; aud.play(); }
+    else nextTrack();
+  });
+  render();
+  if (TRACKS.length) { aud.src = TRACKS[0].src; now.textContent = TRACKS[0].name; }
+</script>
+</body>
+</html>
